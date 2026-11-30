@@ -19,10 +19,18 @@
 /* USER CODE END Header */
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
-
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-
+#include "scheduler.h"
+#include "software_timer.h"
+#include "button.h"
+#include "traffic_light.h"
+#include "global.h"
+#include "fsm_automatic.h"
+#include "fsm_manual.h"
+#include "fsm_tuning.h"
+#include "lcd.h"
+#include "dht20.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -62,13 +70,47 @@ static void MX_TIM2_Init(void);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
+/* LCD for automatic mode. Manual and tuning draw their own screens in fsm_manual.c / fsm_tuning.c.
+ * auto_screen_run: every 10 ms, draws the header once each time automatic mode is entered.
+ * env_display:     every 2 s, temperature and humidity on line 2 (automatic mode only). */
+static uint8_t auto_shown = 0;
+static uint8_t fault_shown = 0;
 
+static void auto_screen_run(void)
+{
+  if (system_mode == MODE_SAFE_FAULT) {
+    auto_shown = 0;
+    if (!fault_shown) {
+      lcd_clear();
+      lcd_set_cursor(0, 0); lcd_print("SAFE FAULT      ");
+      lcd_set_cursor(1, 0); lcd_print("Press MODE      ");
+      fault_shown = 1;
+    }
+    return;
+  }
+  fault_shown = 0;
+  if (system_mode != MODE_AUTOMATIC) { auto_shown = 0; return; }
+  if (!auto_shown) {
+    lcd_clear();
+    lcd_set_cursor(0, 0); lcd_print("MODE: AUTO      ");
+    auto_shown = 1;
+  }
+}
+
+static void env_display(void)
+{
+  if (system_mode != MODE_AUTOMATIC || !auto_shown) return;
+  lcd_set_cursor(1, 0);
+  lcd_print("T:"); lcd_print_decimal1(dht20_get_temperature());
+  lcd_print("C H:"); lcd_print_decimal1(dht20_get_humidity()); lcd_print("%  ");
+}
 /* USER CODE END 0 */
 
 /**
   * @brief  The application entry point.
   * @retval int
   */
+
 int main(void)
 {
   /* USER CODE BEGIN 1 */
@@ -97,7 +139,25 @@ int main(void)
   MX_I2C1_Init();
   MX_TIM2_Init();
   /* USER CODE BEGIN 2 */
+  SCH_Init();
+  software_timer_init();
+  button_init();
+  traffic_init();            /* after MX_*_Init: releases JTAG pins, keeps SWD, both roads red */
+  lcd_init();
+  dht20_init();
+  fsm_automatic_init();      /* after drivers and software timers: starts Red1-Green2 */
 
+  /* All run every 10 ms; order matters: timers and buttons first, then the state machines. */
+  SCH_Add_Task(software_timer_run, 0, 1);
+  SCH_Add_Task(button_read,        0, 1);
+  SCH_Add_Task(fsm_automatic_run,  0, 1);
+  SCH_Add_Task(fsm_manual_run,     0, 1);
+  SCH_Add_Task(fsm_tuning_run,     0, 1);
+  SCH_Add_Task(auto_screen_run,    0, 1);
+  SCH_Add_Task(dht20_start,        0, 200);    /* every 2 s; reads itself 100 ms later */
+  SCH_Add_Task(env_display,      150, 200);
+
+  HAL_TIM_Base_Start_IT(&htim2);               /* LAST: start the 10 ms tick */
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -107,6 +167,7 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
+    SCH_Dispatch_Tasks();
   }
   /* USER CODE END 3 */
 }
@@ -326,7 +387,10 @@ static void MX_GPIO_Init(void)
 }
 
 /* USER CODE BEGIN 4 */
-
+void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)   /* every 10 ms */
+{
+  if (htim->Instance == TIM2) SCH_Update();
+}
 /* USER CODE END 4 */
 
 /**
