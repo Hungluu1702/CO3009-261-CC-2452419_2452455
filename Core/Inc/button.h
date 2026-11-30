@@ -5,6 +5,7 @@
 
 #define NO_OF_BUTTONS        4
 #define BUTTON_PRESSED_LEVEL GPIO_PIN_RESET  // from T08: level read while pressed
+#define BUTTON_DEBOUNCE_TICKS 5              // 5 x 10 ms = 50 ms stable before a change is accepted
 #define BUTTON_LONG_TICKS    100             // 100 x 10 ms = 1 s
 #define BUTTON_REPEAT_TICKS  20              // 20 x 10 ms = 200 ms
 
