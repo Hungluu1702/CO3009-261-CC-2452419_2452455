@@ -36,6 +36,7 @@ void traffic_init(void)
 
   /* Preload the output latches before enabling push-pull outputs. */
   (void)traffic_set_pair(TRAFFIC_RED, TRAFFIC_RED);
+
   gpio.Pin = TRAFFIC_PINS;
   gpio.Mode = GPIO_MODE_OUTPUT_PP;
   gpio.Pull = GPIO_NOPULL;
@@ -57,16 +58,19 @@ void traffic_set(TrafficRoad road, TrafficColor color)
       pin_a = TL1_A_Pin;
       pin_b = TL1_B_Pin;
       break;
+
     case ROAD_2:
       port = TL2_A_GPIO_Port;
       pin_a = TL2_A_Pin;
       pin_b = TL2_B_Pin;
       break;
+
     default:
       return;
   }
 
   uint32_t set_pins;
+
   if (!color_pins(color, pin_a, pin_b, &set_pins))
   {
     return;
@@ -96,6 +100,7 @@ int traffic_set_pair(TrafficColor road_1, TrafficColor road_2)
 
   (void)color_pins(road_1, TL1_A_Pin, TL1_B_Pin, &pins_1);
   (void)color_pins(road_2, TL2_A_Pin, TL2_B_Pin, &pins_2);
+
   write_pins(GPIOB, TRAFFIC_PINS, pins_1 | pins_2);
   return 1;
 }

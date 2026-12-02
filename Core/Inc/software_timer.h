@@ -5,21 +5,21 @@
 
 #define SOFTWARE_TIMER_COUNT 4U
 
-/* IDs are 0..3. A flag stays set after expiry until setTimer(),
- * cancelTimer(), or software_timer_init() clears it. */
+/* IDs: 0..3. Expiry flags stay set until set, cancel, or init. */
 extern uint8_t timer_flag[SOFTWARE_TIMER_COUNT];
 
-/* All functions and flag reads belong in main context, including scheduler
- * callbacks. No software timer API is called from an interrupt. */
+/* Main/scheduler context only for all APIs and flag reads; never ISR. */
 void software_timer_init(void);
-/* Register once with delay=1, period=1 on the 10 ms scheduler. */
+
+/* Register once: delay=1, period=1, scheduler tick=10 ms. */
 void software_timer_run(void);
-/* Duration is milliseconds, rounded UP to scheduler ticks without overflow.
- * Zero expires immediately. Setting a running timer restarts it.
- * Resolution is 10 ms; expiry also depends on the update task's phase/latency.
- * Invalid IDs are ignored. */
+
+/* Duration: ms, rounded up to 10 ms ticks without overflow.
+ * Zero expires now; setting restarts the timer. Invalid IDs are ignored.
+ * Expiry depends on update-task phase/latency. */
 void setTimer(uint8_t id, uint32_t duration_ms);
-/* Stop the selected timer and clear its flag. Invalid IDs are ignored. */
+
+/* Stop and clear the flag; ignore invalid IDs. */
 void cancelTimer(uint8_t id);
 
 #endif
