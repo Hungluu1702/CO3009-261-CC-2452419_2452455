@@ -74,21 +74,9 @@ static void MX_TIM2_Init(void);
  * auto_screen_run: every 10 ms, draws the header once each time automatic mode is entered.
  * env_display:     every 2 s, temperature and humidity on line 2 (automatic mode only). */
 static uint8_t auto_shown = 0;
-static uint8_t fault_shown = 0;
 
 static void auto_screen_run(void)
 {
-  if (system_mode == MODE_SAFE_FAULT) {
-    auto_shown = 0;
-    if (!fault_shown) {
-      lcd_clear();
-      lcd_set_cursor(0, 0); lcd_print("SAFE FAULT      ");
-      lcd_set_cursor(1, 0); lcd_print("Press MODE      ");
-      fault_shown = 1;
-    }
-    return;
-  }
-  fault_shown = 0;
   if (system_mode != MODE_AUTOMATIC) { auto_shown = 0; return; }
   if (!auto_shown) {
     lcd_clear();
@@ -96,7 +84,6 @@ static void auto_screen_run(void)
     auto_shown = 1;
   }
 }
-
 static void env_display(void)
 {
   if (system_mode != MODE_AUTOMATIC || !auto_shown) return;

@@ -11,15 +11,6 @@ static void stop_phase(void)
     traffic_set(ROAD_2, TRAFFIC_RED);
     button_clear_all();
 }
-
-static int timing_valid(void)
-{
-    return active_timing.red_s >= 1U && active_timing.red_s <= 99U &&
-           active_timing.green_s >= 1U && active_timing.green_s <= 99U &&
-           active_timing.amber_s >= 1U && active_timing.amber_s <= 99U &&
-           active_timing.red_s == (uint32_t)active_timing.green_s + active_timing.amber_s;
-}
-
 static void enter_phase(AutomaticState state)
 {
     automatic_state = state;
@@ -56,40 +47,13 @@ void fsm_automatic_init(void)
 {
     stop_phase();
 
-    if (!timing_valid()) {
-        system_mode = MODE_SAFE_FAULT;
-        draft_timing = active_timing;
-        return;
-    }
-
     system_mode = MODE_AUTOMATIC;
     enter_phase(AUTO_RED1_GREEN2);
 }
 
 void fsm_automatic_run(void)
 {
-    if (system_mode == MODE_SAFE_FAULT) {
-
-        if (isButtonPressed(BUTTON_MODE_INDEX)) {
-            active_timing = (TrafficTiming){TRAFFIC_DEFAULT_RED_S,
-                TRAFFIC_DEFAULT_GREEN_S, TRAFFIC_DEFAULT_AMBER_S};
-            draft_timing = active_timing;
-            fsm_automatic_init();
-        }
-
-        return;
-    }
-
-    if (system_mode == MODE_MANUAL || system_mode == MODE_TUNING) return;
-
-    if (system_mode != MODE_AUTOMATIC || !timing_valid() ||
-        automatic_state < AUTO_RED1_GREEN2 || automatic_state > AUTO_AMBER1_RED2) {
-        stop_phase();
-        draft_timing = active_timing;
-        tuning_error = TUNE_ERROR_NONE;
-        system_mode = MODE_SAFE_FAULT;
-        return;
-    }
+    if (system_mode != MODE_AUTOMATIC) return;
 
     /* A mode press wins even when the phase expires on this tick. */
     if (isButtonPressed(BUTTON_MODE_INDEX)) {

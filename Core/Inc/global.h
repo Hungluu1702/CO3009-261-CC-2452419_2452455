@@ -8,7 +8,6 @@ typedef enum {
   MODE_AUTOMATIC,
   MODE_MANUAL,
   MODE_TUNING,
-  MODE_SAFE_FAULT
 } SystemMode;
 
 typedef enum {
