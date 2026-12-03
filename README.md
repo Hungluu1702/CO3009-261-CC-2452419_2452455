@@ -1,6 +1,6 @@
 
 @'
-# CO3009-261-CC-Group12
+# CO3009-261-CC-2452419_2452455
 
 Course project for **Microprocessors - Microcontrollers (CO3009)**, Semester 1, 2026-2027.
 Ho Chi Minh City University of Technology (HCMUT), VNU-HCM.
