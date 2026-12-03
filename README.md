@@ -12,6 +12,7 @@ Board: **XNUCLEO-F103RB** (STM32F103RB)
 | No. | Full name | Student ID | GitHub account |
 |-----|-----------|------------|----------------|
 | 1 | Luu Trong Hung | 2452419 | Hungluu1702 |
+| 2 | Hoang Dinh Vinh Khang | 2452455 | ggg-maker-pixel |
 
 
 ## Project description
