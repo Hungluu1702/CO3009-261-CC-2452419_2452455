@@ -7,7 +7,7 @@ Ho Chi Minh City University of Technology (HCMUT), VNU-HCM.
 
 Board: **XNUCLEO-F103RB** (STM32F103RB)
 
-## Group 12
+## Group 2452419_2452455
 
 | No. | Full name | Student ID | GitHub account |
 |-----|-----------|------------|----------------|
